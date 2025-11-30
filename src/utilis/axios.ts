@@ -1,18 +1,24 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api", // Laravel backend
+  baseURL: "http://localhost:8000/api", // Laravel backend
   withCredentials: true, // send cookies (for refresh_token)
 });
+
+let token: null | string = null;
+
+export const setToken = (newToken: string) => {
+  if (newToken) {
+    token = newToken; // ✅ update outer variable
+    console.log("setToken", token);
+  }
+};
 
 // Add access token from localStorage before every request
 api.interceptors.request.use(
   (config) => {
-    if (typeof window !== "undefined") {
-      const token = localStorage.getItem("access_token");
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
@@ -23,6 +29,7 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
+    console.log(error);
     const originalRequest = error.config;
 
     if (error.response?.status === 401 && !originalRequest._retry) {
@@ -30,14 +37,14 @@ api.interceptors.response.use(
 
       try {
         const refreshResponse = await axios.post(
-          "http://127.0.0.1:8000/api/refresh",
+          "http://localhost:8000/api/refresh",
           {},
           { withCredentials: true }
         );
         const newToken = refreshResponse.data.access_token;
-        if (typeof window !== "undefined") {
-          localStorage.setItem("access_token", newToken);
-        }
+        // if (typeof window !== "undefined") {
+        //   localStorage.setItem("access_token", newToken);
+        // }
         api.defaults.headers.common["Authorization"] = `Bearer ${newToken}`;
 
         // Retry the failed request
@@ -45,8 +52,8 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         console.error("Refresh token failed:", refreshError);
-        localStorage.removeItem("access_token");
-        window.location.href = "/login";
+        console.log(refreshError);
+        // window.location.href = "/login";
       }
     }
 

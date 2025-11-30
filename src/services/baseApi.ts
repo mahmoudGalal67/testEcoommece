@@ -6,10 +6,11 @@ export const baseApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: "http://localhost:8000/api",
     prepareHeaders: (headers, { getState }: { getState: any }) => {
-      headers.set(
-        "Authorization",
-        `Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjIsImVtYWlsIjoiYWRtaW5AZ21haWwuY29tIiwiaWF0IjoxNzYwOTg1MzQ5LCJleHAiOjE3NjEyODUzNDl9.2UHW_wz1y7z4OHN556GczWURhTjhlQ3ULP1Nennh-JA`
-      );
+      const token = getState()?.auth?.token;
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      return headers;
     },
   }),
   tagTypes: ["Cart", "Wishlist"],

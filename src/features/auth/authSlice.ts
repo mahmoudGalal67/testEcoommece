@@ -1,13 +1,31 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-const authSlice = createSlice({
+interface UserInfo {
+  id: number;
+  name: string;
+  email: string;
+}
+
+interface AuthState {
+  user: UserInfo | null;
+  token: string | null;
+}
+
+const initialState: AuthState = {
+  user: null,
+  token: "null",
+};
+
+export const authSlice = createSlice({
   name: "auth",
-  initialState: { user: null, token: null },
+  initialState,
   reducers: {
-    setCredentials: (state, action) => {
-      console.log("🟩 setCredentials called with:", action.payload);
-      state.user = action.payload.userInfo;
+    setCredentials: (
+      state,
+      action: PayloadAction<{ access_token: string; userInfo: UserInfo }>
+    ) => {
       state.token = action.payload.access_token;
+      state.user = action.payload.userInfo;
     },
     logout: (state) => {
       state.user = null;

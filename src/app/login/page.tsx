@@ -7,13 +7,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSyncGuestCartMutation } from "@/services/cartApi";
 import { getGuestCart, clearGuestCart } from "../../utilis/cartStorage";
 import { setCredentials } from "@/features/auth/authSlice";
-import { store } from "@/store/store";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { handleLogin } from "../actions/auth";
 import { loginSchema } from "../schemas/schema";
-
+import { setToken } from "@/utilis/axios";
 function Login() {
   const [loginAPi, { isLoading }] = useLoginMutation();
   const [syncGuestCart] = useSyncGuestCartMutation();
@@ -32,7 +31,9 @@ function Login() {
   });
 
   const onSubmit = async (data: loginForm) => {
-    const response = await handleLogin(data, loginAPi, reset);
+    const response: any = await handleLogin(data, loginAPi, reset);
+    console.log(response);
+    setToken(response.access_token);
     dispatch(
       setCredentials({
         access_token: response.access_token,
@@ -47,10 +48,7 @@ function Login() {
       clearGuestCart();
     }
   };
-  const { token, user } = useSelector((state: any) => state.auth);
-  useEffect(() => {
-    console.log("Redux auth state changed:", { token, user });
-  }, [token, user]);
+
   return (
     <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-sm">

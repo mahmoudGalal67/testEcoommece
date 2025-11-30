@@ -1,10 +1,20 @@
 // services/authApi.js
+import { RootState } from "@/store/store";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const authApi = createApi({
   reducerPath: "authApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: "http://127.0.0.1:8000/api",
+    baseUrl: "http://localhost:8000/api",
+    prepareHeaders: (headers, { getState }) => {
+      const state = getState() as RootState; // <== access Redux slice
+      const token = state.auth.token;
+
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      return headers;
+    },
   }),
   endpoints: (builder) => ({
     login: builder.mutation({
@@ -12,6 +22,7 @@ export const authApi = createApi({
         url: "/login",
         method: "POST",
         body: credentials,
+        credentials: "include", // <==== REQUIRED for cookies
       }),
     }),
     register: builder.mutation({
@@ -25,9 +36,7 @@ export const authApi = createApi({
       query: () => ({
         url: "/user",
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-        },
+        credentials: "include", // <==== REQUIRED for cookies
       }),
     }),
   }),

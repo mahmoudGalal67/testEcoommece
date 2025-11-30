@@ -10,7 +10,7 @@ export interface CategoryType {
 export const categoriesApi = createApi({
   reducerPath: "categories",
   baseQuery: fetchBaseQuery({
-    baseUrl: "http://127.0.0.1:8000/api",
+    baseUrl: "http://localhost:8000/api",
   }),
   tagTypes: ["Categories"],
   endpoints: (builder) => ({

@@ -7,7 +7,7 @@ import { ProductType } from "../types/types";
 export const ProductSlice = createApi({
   reducerPath: "product", // unique key in store
   baseQuery: fetchBaseQuery({
-    baseUrl: "http://127.0.0.1:8000/api",
+    baseUrl: "http://localhost:8000/api",
     prepareHeaders: (headers) => {
       // const token = localStorage.getItem("access_token");
       const token =
